@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상가·수익형 부동산 임대수익률 계산기 (2026) | 레버리지 전후 수익률</title>
+<meta name="description" content="매매가(낙찰가)·보증금·월세·대출금·대출금리·취득세·부대비용을 넣으면 실투자금, 연 순수익, 레버리지 전후 임대수익률을 바로 계산합니다. 공실률과 연간 비용도 반영됩니다.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0f2f4a">
+<link rel="canonical" href="https://xhakr007-stack.github.io/realestate-calc/rental-yield.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="부동산 계산소">
+<meta property="og:title" content="상가·수익형 부동산 임대수익률 계산기">
+<meta property="og:description" content="실투자금과 레버리지 전후 수익률을 한 번에. 공실·관리비까지 반영해 계산합니다.">
+<meta property="og:url" content="https://xhakr007-stack.github.io/realestate-calc/rental-yield.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://xhakr007-stack.github.io/realestate-calc/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2f4a'/%3E%3Cpath d='M9 9h6v6H9zm8 0h6v6h-6zM9 17h6v6H9zm8 0h6v6h-6z' fill='%23ffffff' opacity='.92'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "상가·수익형 부동산 임대수익률 계산기",
+      "url": "https://xhakr007-stack.github.io/realestate-calc/rental-yield.html",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "description": "매매가·보증금·월세·대출·취득세·부대비용으로 실투자금과 레버리지 전후 임대수익률을 계산합니다."
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://xhakr007-stack.github.io/realestate-calc/" },
+        { "@type": "ListItem", "position": 2, "name": "상가 임대수익률 계산기", "item": "https://xhakr007-stack.github.io/realestate-calc/rental-yield.html" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "상가 임대수익률은 몇 %면 좋은가요?", "acceptedAnswer": { "@type": "Answer", "text": "용도·지역·공실 위험·대출 금리에 따라 달라 하나의 기준 수치는 없습니다. 대출 금리보다 수익률이 높은지(양의 레버리지), 공실이 3개월 이상 이어져도 버틸 수 있는지를 함께 보는 것이 현실적입니다." } },
+        { "@type": "Question", "name": "보증금은 수익률 계산에서 어떻게 처리하나요?", "acceptedAnswer": { "@type": "Answer", "text": "보증금은 돌려줘야 하는 돈이라 자기자본에서 빼고 실투자금을 계산합니다. 보증금이 크면 실투자금이 줄어 레버리지 후 수익률이 높아 보이지만, 반환 의무와 임차인 교체 위험은 그대로 남습니다." } },
+        { "@type": "Question", "name": "상가 취득세는 몇 %인가요?", "acceptedAnswer": { "@type": "Answer", "text": "상가·오피스텔(업무용)·토지 등 비주택은 취득세 4%, 지방교육세 0.4%, 농어촌특별세 0.2%로 합계 4.6%입니다. 주거용으로 사용하는 오피스텔은 주택으로 보아 주택 세율이 적용됩니다." } }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+      </span>
+      <span>부동산 계산소<small>Real Estate Calc</small></span>
+    </a>
+    <nav class="site-nav" aria-label="주요 계산기">
+      <a href="daehwan.html">대환대출</a>
+      <a href="rental-yield.html" aria-current="page">임대수익률</a>
+      <a href="acquisition-tax.html">취득세</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <nav class="crumb" aria-label="현재 위치">
+      <a href="index.html">홈</a><span>/</span>상가·수익형 부동산 임대수익률 계산기
+    </nav>
+
+    <div class="page-head">
+      <span class="pill">계산기 02</span>
+      <h1>상가·수익형 부동산 임대수익률 계산기</h1>
+      <p class="lede">낙찰가와 월세만으로는 실제 수익이 보이지 않습니다. 보증금·대출·취득세·부대비용을 넣어 내 돈이 얼마 들어가고 매년 얼마가 남는지 계산하세요.</p>
+    </div>
+
+    <!-- 애드센스 광고 자리 (계산기 위): 728×90 / 모바일 320×100 -->
+    <aside class="ad-slot ad-leader" aria-label="광고 영역">광고 영역</aside>
+
+    <section class="calc-shell" aria-label="상가 임대수익률 계산기">
+      <form class="calc-form" id="yield-form" autocomplete="off" novalidate>
+        <h2>물건 조건 입력</h2>
+        <p class="form-note">금액은 원 단위, 금리는 연이율(%)입니다. 공실률·연간 비용은 모르면 0으로 두세요.</p>
+        <noscript><p class="form-note" style="color:#b23a2f">자바스크립트가 꺼져 있어 입력값이 반영되지 않습니다. 표시된 값은 예시입니다.</p></noscript>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="yield-price">매매가(낙찰가)</label>
+            <div class="input-row">
+              <input class="money" id="yield-price" name="price" type="text" inputmode="numeric" value="350,000,000">
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="yield-deposit">보증금</label>
+            <div class="input-row">
+              <input class="money" id="yield-deposit" name="deposit" type="text" inputmode="numeric" value="20,000,000">
+              <span class="unit">원</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="yield-rent">월세</label>
+            <div class="input-row">
+              <input class="money" id="yield-rent" name="rent" type="text" inputmode="numeric" value="1,800,000">
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="yield-loan">대출금</label>
+            <div class="input-row">
+              <input class="money" id="yield-loan" name="loan" type="text" inputmode="numeric" value="200,000,000">
+              <span class="unit">원</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="yield-loan-rate">대출금리</label>
+            <div class="input-row">
+              <input id="yield-loan-rate" name="loanRate" type="number" step="0.01" min="0" max="30" value="4.5" inputmode="decimal">
+              <span class="unit">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="yield-vacancy">공실률 <span class="hint">연간</span></label>
+            <div class="input-row">
+              <input id="yield-vacancy" name="vacancy" type="number" step="1" min="0" max="100" value="0" inputmode="numeric">
+              <span class="unit">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="yield-tax">취득세 <span class="hint">상가 4.6%</span></label>
+            <div class="input-row">
+              <input class="money" id="yield-tax" name="tax" type="text" inputmode="numeric" value="16,100,000">
+              <span class="unit">원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="yield-extra">기타 부대비용 <span class="hint">중개·등기·명도·수리</span></label>
+            <div class="input-row">
+              <input class="money" id="yield-extra" name="extra" type="text" inputmode="numeric" value="3,000,000">
+              <span class="unit">원</span>
+            </div>
+          </div>
+        </div>
+
+        <label class="check" for="yield-tax-auto">
+          <input type="checkbox" id="yield-tax-auto">
+          <span><b>취득세 자동 계산</b> — 매매가의 4.6%(상가·업무용 오피스텔)</span>
+        </label>
+
+        <div class="field">
+          <label for="yield-opex">연간 관리·수선비 <span class="hint">건물주 부담분</span></label>
+          <div class="input-row">
+            <input class="money" id="yield-opex" name="opex" type="text" inputmode="numeric" value="0">
+            <span class="unit">원</span>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" id="yield-reset">초기화</button>
+        </div>
+        <p class="sr-only" id="live" aria-live="polite"></p>
+      </form>
+
+      <div class="calc-out">
+        <p class="out-kicker">레버리지 후 수익률</p>
+        <p class="out-big"><strong id="yield-post">8.45%</strong></p>
+        <p class="out-sub" id="yield-sub">자기자금 149,100,000원 기준 연 순수익률</p>
+        <ul class="out-rows">
+          <li><span class="k">취득원가(매매가+취득세+비용)</span><span class="v" id="yield-cost">369,100,000원</span></li>
+          <li><span class="k">실투자금(자기자금)</span><span class="v" id="yield-equity">149,100,000원</span></li>
+          <li><span class="k">연 임대수익(공실 반영)</span><span class="v" id="yield-rent-out">21,600,000원</span></li>
+          <li><span class="k">연 이자비용</span><span class="v v-bad" id="yield-interest">9,000,000원</span></li>
+          <li><span class="k">연 순수익</span><span class="v v-good" id="yield-net">12,600,000원</span></li>
+          <li><span class="k">레버리지 전 수익률</span><span class="v" id="yield-pre">5.85%</span></li>
+          <li><span class="k">표면 수익률(매매가 대비)</span><span class="v" id="yield-surface">6.17%</span></li>
+          <li><span class="k">대출 비중(LTV)</span><span class="v" id="yield-ltv">57.14%</span></li>
+        </ul>
+        <p class="verdict" id="yield-verdict">자기자금 <b>149,100,000원</b>으로 연 <b>12,600,000원</b>이 남습니다. 레버리지 전(5.85%)보다 수익률이 2.6%p 높아졌습니다.</p>
+        <p class="out-foot">레버리지 후 수익률은 대출 이자를 반영한 값입니다. 공실·수선비가 늘면 함께 낮아집니다.</p>
+      </div>
+    </section>
+
+    <!-- 애드센스 광고 자리 (결과 아래): 반응형 336×280 또는 300×250 -->
+    <aside class="ad-slot ad-rect" aria-label="광고 영역">광고 영역</aside>
+
+    <div class="article-grid">
+    <article class="prose">
+      <h2 id="three">수익률은 세 가지로 나눠 봐야 합니다</h2>
+      <p>부동산 중개 광고의 ‘수익률 6%’는 대개 <strong>표면 수익률</strong>입니다. 보증금도, 대출 이자도, 취득세도 빠져 있는 숫자입니다. 실제로 내 주머니에 남는 돈을 보려면 세 가지를 나눠 계산해야 합니다.</p>
+      <span class="formula-line">표면 수익률 = 연 임대료 ÷ 매매가 × 100<br>레버리지 전 수익률 = (연 임대료 − 연간 비용) ÷ 취득원가 × 100<br>레버리지 후 수익률 = (연 임대료 − 연간 비용 − 연 이자) ÷ 실투자금 × 100</span>
+      <p>여기서 <strong>취득원가</strong>는 매매가에 취득세와 중개·등기·명도·수리비를 더한 금액이고, <strong>실투자금</strong>은 취득원가에서 보증금과 대출금을 뺀, 실제로 내가 넣은 돈입니다. 이 계산기는 세 수치를 모두 보여 주고, 공실률과 연간 관리·수선비를 반영한 <strong>실효 임대료</strong>로 계산합니다.</p>
+
+      <h2 id="tax">상가 취득세는 4.6%입니다</h2>
+      <p>상가·업무용 오피스텔·토지 같은 비주택을 유상 취득하면 <strong>취득세 4% + 지방교육세 0.4% + 농어촌특별세 0.2% = 4.6%</strong>가 붙습니다. 3억 원 상가라면 1,380만 원이 매매가와 별도로 나갑니다. 이 돈을 취득원가에 넣지 않으면 수익률이 실제보다 높게 보입니다.</p>
+      <p>반대로 <strong>주거용 오피스텔</strong>(전입신고 후 실제 주거로 사용)은 주택으로 보아 주택 취득세율과 다주택 중과가 적용됩니다. 취득 전에 건축물대장의 용도를 확인하세요. 주택 취득세는 <a href="acquisition-tax.html">취득세 간이 계산기</a>에서 계산할 수 있습니다.</p>
+
+      <h2 id="costs">놓치기 쉬운 비용 여섯 가지</h2>
+      <ul>
+        <li><strong>공실</strong> — 임차인이 나가면 다음 계약까지 월세가 끊깁니다. 연간 공실률 1~2개월을 가정해 보세요.</li>
+        <li><strong>관리비</strong> — 건물 전체 관리비 중 건물주 부담분(공용 전기, 청소, 경비)이 따로 있습니다.</li>
+        <li><strong>수선·설비 교체</strong> — 냉난방기, 간판, 배관, 방수는 몇 년에 한 번 큰돈이 듭니다.</li>
+        <li><strong>명도비·권리금</strong> — 기존 임차인의 시설이나 권리금을 인수해야 하는 경우가 있습니다.</li>
+        <li><strong>중개보수·등기비용</strong> — 매매 중개보수와 소유권이전 등기 비용은 취득원가에 들어갑니다.</li>
+        <li><strong>부가세</strong> — 상가 임대는 과세사업자라면 부가세가 붙고, 면세사업자라면 매입세액 공제를 받지 못합니다. 세무사와 상담하세요.</li>
+      </ul>
+
+      <h2 id="leverage">레버리지는 수익률을 키우지만 손실도 키웁니다</h2>
+      <p>대출을 끼면 내 돈이 적게 들어가 수익률이 높아 보입니다. 하지만 <strong>이자는 월세에서 먼저 나가고</strong>, 임대료가 떨어지거나 공실이 생기면 손실은 고스란히 자기자금에 집중됩니다. 아래 표는 같은 물건에서 조건만 바꾼 예입니다.</p>
+      <div class="table-wrap">
+        <table class="rt">
+          <caption>매매가 3억 5천만 원 · 보증금 2천만 원 · 취득세 1,610만 원 · 기타 300만 원 가정</caption>
+          <thead>
+            <tr><th>구분</th><th>월세</th><th>대출</th><th>실투자금</th><th>연 순수익</th><th>레버리지 후 수익률</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>대출 없이</td><td data-label="월세">180만 원</td><td data-label="대출">0원</td><td data-label="실투자금">3억 4,910만 원</td><td data-label="연 순수익">2,160만 원</td><td data-label="레버리지 후 수익률">6.19%</td></tr>
+            <tr class="hl"><td>대출 2억(4.5%)</td><td data-label="월세">180만 원</td><td data-label="대출">2억 원</td><td data-label="실투자금">1억 4,910만 원</td><td data-label="연 순수익">1,260만 원</td><td data-label="레버리지 후 수익률">8.45%</td></tr>
+            <tr><td>대출 2억, 월세 150만</td><td data-label="월세">150만 원</td><td data-label="대출">2억 원</td><td data-label="실투자금">1억 4,910만 원</td><td data-label="연 순수익">900만 원</td><td data-label="레버리지 후 수익률">6.04%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>월세가 30만 원만 내려도 레버리지 후 수익률은 8.45%에서 6.04%로 떨어집니다. 대출이 클수록 임대료 변동에 대한 민감도가 커진다는 뜻입니다.</p>
+
+      <h2 id="checklist">계산 전 체크리스트</h2>
+      <ul class="checklist">
+        <li>등기부등본과 건축물대장으로 용도·면적·위반건축물 여부를 확인한다</li>
+        <li>기존 임차인의 보증금·월세·계약 만기를 확인한다(보증금 반환 의무)</li>
+        <li>주변 시세와 공실 사례를 3곳 이상 비교한다</li>
+        <li>취득세 4.6%와 중개·등기·명도 비용을 취득원가에 넣는다</li>
+        <li>대출 금리·한도·거치기간을 확인한다</li>
+        <li>이 계산기로 공실 2개월을 가정한 수익률도 확인한다</li>
+      </ul>
+
+      <h2 id="faq">자주 묻는 질문</h2>
+      <div class="faq-list">
+        <details class="faq" open>
+          <summary>상가 임대수익률은 몇 %면 좋은가요?</summary>
+          <div class="answer">
+            <p>용도·지역·공실 위험·대출 금리에 따라 달라 하나의 기준 수치는 없습니다. 다만 <strong>대출 금리보다 수익률이 높은지(양의 레버리지)</strong>, 공실이 3개월 이상 이어져도 이자를 버틸 수 있는지를 함께 보는 것이 현실적입니다. 표면 수익률만 높고 공실이 잦은 물건은 실제 수익이 낮습니다.</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>보증금은 수익률 계산에서 어떻게 처리하나요?</summary>
+          <div class="answer">
+            <p>보증금은 돌려줘야 하는 돈이라 자기자본에서 빼고 실투자금을 계산합니다. 보증금이 크면 실투자금이 줄어 레버리지 후 수익률이 높아 보이지만, 반환 의무와 임차인 교체 위험은 그대로 남습니다.</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>관리비는 임차인이 내는데 왜 계산에 넣나요?</summary>
+          <div class="answer">
+            <p>임차인이 내는 관리비와 건물주가 부담하는 관리·수선비는 다릅니다. 공용 전기, 청소, 경비, 옥상 방수, 설비 교체처럼 건물주 몫인 항목만 ‘연간 관리·수선비’에 넣으세요.</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>오피스텔도 이 계산기로 되나요?</summary>
+          <div class="answer">
+            <p>업무용 오피스텔은 비주택이라 취득세 4.6%가 적용되므로 이 계산기를 그대로 쓰면 됩니다. 주거용 오피스텔은 주택으로 과세되어 취득세율이 달라지므로 <a href="acquisition-tax.html">취득세 계산기</a>에서 주택으로 계산한 뒤 취득세 칸에 넣으세요.</p>
+          </div>
+        </details>
+        <details class="faq">
+          <summary>월세에 부가세가 붙나요?</summary>
+          <div class="answer">
+            <p>상가 임대는 과세사업자라면 부가세가 붙고, 면세사업자라면 매입세액 공제를 받지 못합니다. 임대료를 부가세 포함으로 볼지 별도로 볼지에 따라 수익이 달라지므로 세무사와 상담해 정하세요.</p>
+          </div>
+        </details>
+      </div>
+    </article>
+
+      <aside class="rail" aria-label="페이지 목차와 광고">
+        <div class="rail-card">
+          <p class="rail-title">이 페이지 목차</p>
+          <ol>
+            <li><a href="#three">수익률 세 가지 구분</a></li>
+            <li><a href="#tax">상가 취득세 4.6%</a></li>
+            <li><a href="#costs">놓치기 쉬운 비용</a></li>
+            <li><a href="#leverage">레버리지의 양면</a></li>
+            <li><a href="#checklist">계산 전 체크리스트</a></li>
+            <li><a href="#faq">자주 묻는 질문</a></li>
+          </ol>
+        </div>
+        <!-- 애드센스 광고 자리 (사이드바): 300×250 고정 -->
+        <div class="ad-slot ad-rail" aria-label="광고 영역">광고 영역</div>
+      </aside>
+    </div>
+
+    <section class="section">
+      <div class="section-head"><h2>함께 계산해 보세요</h2></div>
+      <div class="related">
+        <a href="acquisition-tax.html">취득세 간이 계산기<small>상가 4.6%·주택 1~12%</small></a>
+        <a href="daehwan.html">대환대출 손익분기 계산기<small>대출 조건을 바꿀 때</small></a>
+        <a href="index.html">계산기 3종 전체 보기<small>부동산 계산소 홈</small></a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>부동산 계산소</strong>
+        <p>대환대출·상가 임대수익률·취득세를 숫자로 먼저 확인하는 무료 계산기 모음입니다. 회원가입도, 개인정보 입력도 없습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 메뉴">
+        <a href="index.html">홈</a>
+        <a href="daehwan.html">대환대출 계산기</a>
+        <a href="rental-yield.html">임대수익률 계산기</a>
+        <a href="acquisition-tax.html">취득세 계산기</a>
+        <a href="about.html">사이트 소개</a>
+        <a href="privacy.html">개인정보처리방침</a>
+      </nav>
+    </div>
+    <p class="disclaimer"><b>면책 안내</b> — 본 계산 결과는 참고용 모의 계산이며, 실제 세액·대출 조건은 관할 지자체·금융기관·세무사 확인이 필요합니다. 법률·세무 자문이 아닙니다.</p>
+    <p class="foot-copy">© <span data-year>2026</span> 부동산 계산소 · 계산 기준 2026년 현행 지방세법, 2026년 12월 확인</p>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>
