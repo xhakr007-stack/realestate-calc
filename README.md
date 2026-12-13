@@ -1,6 +1,6 @@
-# 부동산 계산소 — 부동산·금융 미니 계산기 (시범 버전)
+# 부동산 계산소 — 부동산·금융 미니 계산기 (계산기 7종)
 
-대환대출 손익분기, 상가 임대수익률, 취득세를 계산하는 정적 웹사이트입니다.
+대환대출 손익분기, 상가 임대수익률, 취득세, 양도소득세, 전세대출 한도, 건강보험료, 부동산 중개보수를 계산하는 정적 웹사이트입니다.
 순수 HTML/CSS/JS로 만들어져 GitHub Pages, Cloudflare Pages, Netlify 등 무료 호스팅에 폴더째 올리면 바로 동작합니다.
 외부 라이브러리·웹폰트·이미지 요청이 없고, 회원가입·서버·개인정보 수집도 없습니다.
 
@@ -8,10 +8,14 @@
 
 ```
 realestate_calc/
-├─ index.html              허브(홈) — 계산기 3종 안내, 계산 기준, FAQ
+├─ index.html              허브(홈) — 계산기 7종 안내, 계산 기준, FAQ
 ├─ daehwan.html           ① 대환대출 손익분기 계산기 + 해설/예시/FAQ
 ├─ rental-yield.html      ② 상가·수익형 부동산 임대수익률 계산기 + 해설/FAQ
 ├─ acquisition-tax.html   ③ 경매·매매 취득세 간이 계산기 + 세율표/FAQ
+├─ yangdo-tax.html        ④ 양도소득세 계산기 (2026~2027 주택 기준, 단일 파일·자체 스타일)
+├─ jeonse-loan.html       ⑤ 전세대출 한도·이자 계산기 (버팀목·HF·HUG·SGI)
+├─ health-insurance.html  ⑥ 건강보험료 계산기 (지역가입자·부동산 재산 반영)
+├─ brokerage-fee.html     ⑦ 부동산 중개보수(복비) 계산기
 ├─ about.html              사이트 소개·문의·면책
 ├─ privacy.html           개인정보처리방침(애드센스 쿠키 고지 포함)
 ├─ 404.html               오류 페이지(스타일 내장)
@@ -94,3 +98,9 @@ python3 -m http.server 8000
 - 콘솔 오류 0건, 중복 id 0건, 내부 링크 정상
 - 다크 모드(시스템 설정) 확인
 - 검증 환경: Chromium 159(헤드리스) — `preview*.png`도 같은 환경에서 촬영
+
+
+## 계산기 4종 추가 (2026-12-13)
+
+`yangdo-tax.html`, `jeonse-loan.html`, `health-insurance.html`, `brokerage-fee.html`은 계산 로직·스타일을 각 파일 안에 그대로 담은 단일 파일 계산기입니다.
+사이트 톤을 맞추기 위해 각 파일 `<head>`에 canonical·OG 메타와 공통 상단 내비게이션(`.rk-` 접두사)·하단 푸터만 덧붙였고, 계산기 내부 마크업과 스크립트는 원본 그대로입니다.

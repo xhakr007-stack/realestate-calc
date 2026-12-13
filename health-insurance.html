@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>건강보험료 계산기 (지역가입자·부동산 반영) 2026~2027</title>
+<meta name="description" content="지역가입자 건강보험료 계산기. 소득(정률 7.19%)과 부동산 재산점수(기본공제 1억원, 점수당 211.5원), 장기요양보험료를 실시간으로 추정합니다.">
+<style>
+  /* ===== 건강보험료 계산기 (단일 파일 / 외부 라이브러리 없음) =====
+     웹사이트에 붙일 때는 이 style 블록과 본문의 .nhis-calc 블록, 하단 script만 복사해도 됩니다. */
+  .nhis-calc{--nc-blue:#1a5fb4;--nc-blue-d:#144a8c;--nc-bg:#f6f8fb;--nc-card:#fff;--nc-line:#dde5ee;
+    --nc-text:#1c2733;--nc-sub:#5b6b7c;--nc-accent:#eef4fc;--nc-warn:#fff8e6;--nc-warn-line:#f0d48a;
+    box-sizing:border-box;max-width:880px;margin:0 auto;padding:20px 16px 28px;background:var(--nc-bg);
+    color:var(--nc-text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    line-height:1.55;font-size:16px}
+  .nhis-calc *{box-sizing:border-box}
+  .nhis-calc h1{font-size:1.45rem;margin:4px 0 6px;letter-spacing:-.02em}
+  .nhis-calc .nc-lead{color:var(--nc-sub);margin:0 0 16px;font-size:.95rem}
+  .nhis-calc .nc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .nhis-calc .nc-card{background:var(--nc-card);border:1px solid var(--nc-line);border-radius:14px;padding:18px}
+  .nhis-calc .nc-card h2{font-size:1.05rem;margin:0 0 4px}
+  .nhis-calc .nc-card .nc-desc{color:var(--nc-sub);font-size:.85rem;margin:0 0 14px}
+  .nhis-calc .nc-field{margin-bottom:14px}
+  .nhis-calc label{display:block;font-weight:600;font-size:.92rem;margin-bottom:5px}
+  .nhis-calc label .nc-rate{font-weight:400;color:var(--nc-blue);font-size:.8rem}
+  .nhis-calc .nc-input{display:flex;align-items:center;border:1px solid var(--nc-line);border-radius:10px;overflow:hidden;background:#fff}
+  .nhis-calc .nc-input:focus-within{border-color:var(--nc-blue);box-shadow:0 0 0 3px rgba(26,95,180,.15)}
+  .nhis-calc .nc-input input{flex:1;min-width:0;border:0;outline:0;padding:11px 12px;font-size:1rem;text-align:right;background:transparent;color:inherit}
+  .nhis-calc .nc-input span{padding:0 12px;color:var(--nc-sub);font-size:.88rem;white-space:nowrap}
+  .nhis-calc .nc-hint{font-size:.8rem;color:var(--nc-sub);margin-top:4px;min-height:1em}
+  .nhis-calc select{width:100%;padding:11px 12px;border:1px solid var(--nc-line);border-radius:10px;font-size:.95rem;background:#fff;color:inherit}
+  .nhis-calc .nc-years{display:flex;gap:8px;margin-bottom:16px}
+  .nhis-calc .nc-years button{flex:1;padding:11px;border:1px solid var(--nc-line);border-radius:10px;background:#fff;
+    font-size:1rem;font-weight:600;cursor:pointer;color:var(--nc-sub)}
+  .nhis-calc .nc-years button[aria-pressed="true"]{background:var(--nc-blue);border-color:var(--nc-blue);color:#fff}
+  .nhis-calc .nc-result{position:sticky;top:12px}
+  .nhis-calc .nc-total{background:var(--nc-blue);color:#fff;border-radius:14px;padding:18px;margin-bottom:14px}
+  .nhis-calc .nc-total .nc-total-label{font-size:.88rem;opacity:.9}
+  .nhis-calc .nc-total .nc-total-amount{font-size:2rem;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  .nhis-calc .nc-total .nc-total-sub{font-size:.85rem;opacity:.9}
+  .nhis-calc table{width:100%;border-collapse:collapse;font-size:.93rem}
+  .nhis-calc td{padding:8px 2px;border-bottom:1px solid var(--nc-line);vertical-align:top}
+  .nhis-calc td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+  .nhis-calc tr.nc-sum td{border-bottom:0;font-size:1rem}
+  .nhis-calc .nc-steps{background:var(--nc-accent);border-radius:12px;padding:14px 16px;margin-top:14px;font-size:.88rem}
+  .nhis-calc .nc-steps h3{margin:0 0 8px;font-size:.95rem}
+  .nhis-calc .nc-steps ol{margin:0;padding-left:1.2em}
+  .nhis-calc .nc-steps li{margin-bottom:5px;word-break:keep-all}
+  .nhis-calc .nc-note{background:var(--nc-warn);border:1px solid var(--nc-warn-line);border-radius:12px;
+    padding:14px 16px;margin-top:16px;font-size:.87rem}
+  .nhis-calc .nc-note ul{margin:6px 0 0;padding-left:1.2em}
+  .nhis-calc details{margin-top:16px;background:var(--nc-card);border:1px solid var(--nc-line);border-radius:14px;padding:14px 18px}
+  .nhis-calc summary{cursor:pointer;font-weight:700}
+  .nhis-calc .nc-table-wrap{overflow-x:auto;margin-top:12px}
+  .nhis-calc .nc-grades{font-size:.82rem;min-width:560px}
+  .nhis-calc .nc-grades th,.nhis-calc .nc-grades td{padding:5px 6px;border-bottom:1px solid var(--nc-line);text-align:right;font-weight:400;white-space:nowrap}
+  .nhis-calc .nc-grades th{background:var(--nc-accent);font-weight:700}
+  .nhis-calc .nc-grades tr.nc-hit td{background:#fff3cd;font-weight:700}
+  .nhis-calc .nc-sources{margin-top:16px;font-size:.85rem;color:var(--nc-sub)}
+  .nhis-calc .nc-sources a{color:var(--nc-blue)}
+  .nhis-calc .nc-reset{width:100%;margin-top:12px;padding:11px;border:1px solid var(--nc-line);border-radius:10px;
+    background:#fff;font-size:.95rem;cursor:pointer;color:var(--nc-sub)}
+  @media (max-width:680px){
+    .nhis-calc{padding:14px 10px 22px}
+    .nhis-calc .nc-grid{grid-template-columns:1fr}
+    .nhis-calc .nc-result{position:static;order:-1}
+    .nhis-calc .nc-total .nc-total-amount{font-size:1.7rem}
+  }
+</style>
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0f2f4a">
+<link rel="canonical" href="https://xhakr007-stack.github.io/realestate-calc/health-insurance.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="부동산 계산소">
+<meta property="og:title" content="건강보험료 계산기 (지역가입자·부동산 반영) 2026~2027">
+<meta property="og:description" content="지역가입자 건강보험료 계산기. 소득(정률 7.19%)과 부동산 재산점수(기본공제 1억원, 점수당 211.5원), 장기요양보험료를 실시간으로 추정합니다.">
+<meta property="og:url" content="https://xhakr007-stack.github.io/realestate-calc/health-insurance.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://xhakr007-stack.github.io/realestate-calc/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2f4a'/%3E%3Cpath d='M9 9h6v6H9zm8 0h6v6h-6zM9 17h6v6H9zm8 0h6v6h-6z' fill='%23ffffff' opacity='.92'/%3E%3C/svg%3E">
+
+<style>
+  /* 부동산 계산소 공통 상단 내비게이션 — 각 계산기 고유 스타일과 충돌하지 않도록 rk- 접두사 사용 */
+  .rk-head{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid #e1e6e0;
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    letter-spacing:-.012em;-webkit-text-size-adjust:100%}
+  .rk-head-in{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:62px;
+    width:min(1080px,100% - 40px);margin-inline:auto}
+  .rk-brand{display:inline-flex;align-items:center;gap:9px;color:#0d1b2a;font-weight:800;font-size:1.02rem;
+    text-decoration:none;letter-spacing:-.03em;white-space:nowrap;line-height:1.15}
+  .rk-brand i{width:28px;height:28px;border-radius:8px;background:#0f2f4a;color:#fff;font-style:normal;
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .rk-brand i svg{width:16px;height:16px;display:block}
+  .rk-brand span small{display:block;font-size:.6rem;font-weight:600;letter-spacing:.12em;color:#5f7080;
+    text-transform:uppercase;line-height:1.2;margin-top:2px}
+  .rk-nav{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+  .rk-nav::-webkit-scrollbar{display:none}
+  .rk-nav a{color:#33465a;font-size:.86rem;font-weight:600;padding:8px 10px;border-radius:8px;
+    text-decoration:none;white-space:nowrap}
+  .rk-nav a:hover{background:#f9faf6;text-decoration:none}
+  .rk-nav a[aria-current="page"]{background:#e6f2ed;color:#0e7a5f}
+  .rk-foot{margin-top:52px;padding:32px 0 38px;background:#0b2033;color:#a9bcc9;font-size:.85rem;
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    letter-spacing:-.012em}
+  .rk-foot-in{width:min(1080px,100% - 40px);margin-inline:auto;display:flex;flex-wrap:wrap;
+    gap:14px 28px;justify-content:space-between;align-items:flex-start}
+  .rk-foot strong{color:#fff;font-size:.98rem;letter-spacing:-.02em;display:block;margin-bottom:6px}
+  .rk-foot p{margin:0;color:#94aab8;max-width:44ch;line-height:1.7}
+  .rk-foot nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  .rk-foot a{color:#d9e6ee;text-decoration:none;font-size:.84rem}
+  .rk-foot a:hover{text-decoration:underline}
+  .rk-foot .rk-copy{width:min(1080px,100% - 40px);margin:22px auto 0;padding-top:16px;
+    border-top:1px solid rgba(255,255,255,.09);color:#7f97a6;font-size:.75rem}
+  /* 좁은 화면에서 계산기 내부 2단 그리드가 페이지 폭을 밀어내지 않도록 */
+  .nhis-calc .nc-grid>*,.broker-calc .bc-grid>*,.cgt-grid>*,.grid>*,.row2>*{min-width:0}
+  @media(max-width:760px){
+    .rk-head{position:static}
+    .rk-head-in{width:calc(100% - 26px);flex-wrap:wrap;gap:2px;min-height:0;padding:8px 0 4px}
+    .rk-brand span small{display:none}
+    .rk-nav{width:100%;flex-wrap:wrap;overflow:visible;gap:1px;padding-bottom:2px}
+    .rk-nav a{padding:6px 8px;font-size:.82rem}
+    .rk-foot-in,.rk-foot .rk-copy{width:calc(100% - 26px)}
+  }
+</style>
+</head>
+<body>
+<header class="rk-head">
+  <div class="rk-head-in">
+    <a class="rk-brand" href="index.html" aria-label="부동산 계산소 홈"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></i><span>부동산 계산소<small>Real Estate Calc</small></span></a>
+    <nav class="rk-nav" aria-label="주요 계산기">
+      <a href="daehwan.html">대환대출</a>
+      <a href="rental-yield.html">임대수익률</a>
+      <a href="acquisition-tax.html">취득세</a>
+      <a href="yangdo-tax.html">양도세</a>
+      <a href="jeonse-loan.html">전세대출</a>
+      <a href="health-insurance.html" aria-current="page">건강보험료</a>
+      <a href="brokerage-fee.html">중개보수</a>
+    </nav>
+  </div>
+</header>
+
+<section class="nhis-calc" id="nhisCalc" aria-label="지역가입자 건강보험료 계산기">
+  <h1>건강보험료 계산기 <span style="color:#1a5fb4">지역가입자</span></h1>
+  <p class="nc-lead">부동산(재산)을 반영한 월 건강보험료 + 장기요양보험료 추정치입니다.
+    소득은 정률제(소득월액 × 7.19%), 재산은 기본공제 1억원을 뺀 뒤 60등급 점수 × 211.5원으로 계산합니다.
+    자동차는 2024년 2월부터 부과 대상에서 제외됐습니다. 세대 합산 기준으로 입력하세요.</p>
+
+  <div class="nc-years" role="group" aria-label="적용 연도 선택">
+    <button type="button" data-year="2026" aria-pressed="true">2026년 기준</button>
+    <button type="button" data-year="2027" aria-pressed="false">2027년 기준</button>
+  </div>
+
+  <div class="nc-grid">
+    <div>
+      <div class="nc-card">
+        <h2>① 연소득 (세대 합산)</h2>
+        <p class="nc-desc">소득 종류마다 반영률이 다릅니다. 사업소득은 매출이 아닌 필요경비를 뺀 소득금액 기준입니다.</p>
+        <div class="nc-field">
+          <label for="ncBiz">사업·기타소득 <span class="nc-rate">100% 반영</span></label>
+          <div class="nc-input"><input id="ncBiz" inputmode="numeric" autocomplete="off" value="3,000"><span>만원/년</span></div>
+          <div class="nc-hint" data-hint="ncBiz"></div>
+        </div>
+        <div class="nc-field">
+          <label for="ncFin">이자·배당소득 <span class="nc-rate">100% 반영 · 합계 연 1,000만원 이하면 제외</span></label>
+          <div class="nc-input"><input id="ncFin" inputmode="numeric" autocomplete="off" value="0"><span>만원/년</span></div>
+          <div class="nc-hint" data-hint="ncFin"></div>
+        </div>
+        <div class="nc-field">
+          <label for="ncLabor">근로소득 <span class="nc-rate">50% 반영</span></label>
+          <div class="nc-input"><input id="ncLabor" inputmode="numeric" autocomplete="off" value="0"><span>만원/년</span></div>
+          <div class="nc-hint" data-hint="ncLabor"></div>
+        </div>
+        <div class="nc-field" style="margin-bottom:0">
+          <label for="ncPension">연금소득 (공적연금) <span class="nc-rate">50% 반영</span></label>
+          <div class="nc-input"><input id="ncPension" inputmode="numeric" autocomplete="off" value="0"><span>만원/년</span></div>
+          <div class="nc-hint" data-hint="ncPension"></div>
+        </div>
+      </div>
+
+      <div class="nc-card" style="margin-top:16px">
+        <h2>② 부동산·재산 (세대 합산)</h2>
+        <p class="nc-desc">시세가 아닌 <b>재산세 과세표준</b>이 기준입니다. 과세표준을 모르면 공시가격을 넣고 환산 방식을 고르세요(추정).</p>
+        <div class="nc-field">
+          <label for="ncPropMode">부동산 금액 입력 방식</label>
+          <select id="ncPropMode">
+            <option value="1" selected>재산세 과세표준 직접 입력 (토지·주택·건축물 합계)</option>
+            <option value="0.6">주택 공시가격 입력 → 과세표준 추정 (공정시장가액비율 60%)</option>
+            <option value="0.7">토지·건축물 공시가격 입력 → 과세표준 추정 (70%)</option>
+          </select>
+        </div>
+        <div class="nc-field">
+          <label for="ncProp">부동산 금액</label>
+          <div class="nc-input"><input id="ncProp" inputmode="numeric" autocomplete="off" value="30,000"><span>만원</span></div>
+          <div class="nc-hint" data-hint="ncProp"></div>
+        </div>
+        <div class="nc-field">
+          <label for="ncDeposit">전월세 보증금 <span class="nc-rate">무주택 세대만 · (보증금+월세×40)×30% 평가</span></label>
+          <div class="nc-input"><input id="ncDeposit" inputmode="numeric" autocomplete="off" value="0"><span>만원</span></div>
+          <div class="nc-hint" data-hint="ncDeposit"></div>
+        </div>
+        <div class="nc-field">
+          <label for="ncRent">월세</label>
+          <div class="nc-input"><input id="ncRent" inputmode="numeric" autocomplete="off" value="0"><span>만원/월</span></div>
+          <div class="nc-hint" data-hint="ncRent"></div>
+        </div>
+        <div class="nc-field" style="margin-bottom:0">
+          <label for="ncLoan">주택담보·전세자금 대출 공제액 <span class="nc-rate">해당 시에만 · 공단 인정 금액</span></label>
+          <div class="nc-input"><input id="ncLoan" inputmode="numeric" autocomplete="off" value="0"><span>만원</span></div>
+          <div class="nc-hint" data-hint="ncLoan"></div>
+        </div>
+      </div>
+      <button type="button" class="nc-reset" id="ncReset">입력 초기화</button>
+    </div>
+
+    <div class="nc-result">
+      <div class="nc-total" aria-live="polite">
+        <div class="nc-total-label" id="ncTotalLabel">월 납부액 합계 (2026년 기준)</div>
+        <div class="nc-total-amount" id="ncTotal">-</div>
+        <div class="nc-total-sub" id="ncTotalYear">연 환산 -</div>
+      </div>
+      <div class="nc-card">
+        <table>
+          <tr><td>소득보험료<br><small style="color:#5b6b7c" id="ncIncomeFormula">-</small></td><td id="ncIncomePremium">-</td></tr>
+          <tr><td>재산보험료<br><small style="color:#5b6b7c" id="ncPropFormula">-</small></td><td id="ncPropPremium">-</td></tr>
+          <tr class="nc-sum"><td>건강보험료 소계</td><td id="ncHealth">-</td></tr>
+          <tr><td>장기요양보험료<br><small style="color:#5b6b7c" id="ncLtcFormula">-</small></td><td id="ncLtc">-</td></tr>
+        </table>
+        <div class="nc-steps">
+          <h3>산정 과정</h3>
+          <ol id="ncSteps"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nc-note">
+    <b>꼭 확인하세요 — 이 계산기는 추정치입니다.</b>
+    <ul>
+      <li>실제 고지액은 세대원 구성, 경감(농어촌·노인·장애인 세대 등), 소득·재산 자료 반영 시기(매년 11월 갱신), 대출 공제 인정 범위 등에 따라 달라질 수 있습니다.</li>
+      <li>2027년은 건강보험료율 7.19%·점수당 211.5원 동결, 장기요양보험료율 0.9994%(건강보험료의 약 13.90%)로 결정됐습니다. 2027년 월 보험료 상·하한은 아직 확정 고시 전이라 2026년 값(상한 4,591,740원·하한 20,160원)을 임시로 적용했습니다.</li>
+      <li>주택 공시가격 환산(60%)은 일반 기준 추정입니다. 1세대 1주택 특례 비율(43~45%)이 적용되면 과세표준이 더 낮아집니다. 정확한 과세표준은 재산세 고지서에서 확인하세요.</li>
+      <li>전월세 평가는 주택을 소유하지 않은 세대 기준입니다. 주택 보유 세대는 보증금·월세를 0으로 두세요.</li>
+      <li>각 항목은 10원 미만 절사해 표시했습니다. 공단 계산과 원 단위에서 차이가 날 수 있습니다.</li>
+    </ul>
+  </div>
+
+  <details>
+    <summary>재산등급별 점수표 (60등급 · 기본공제 1억원 적용 후 금액 기준)</summary>
+    <div class="nc-table-wrap"><table class="nc-grades" id="ncGradeTable"></table></div>
+  </details>
+
+  <p class="nc-sources">
+    근거·공식 출처 (2026-12-13 확인):
+    국민건강보험공단 <a href="https://www.nhis.or.kr/nhis/minwon/wbhapa01000m01.do?mode=view&articleNo=10946878&article.offset=0&articleLimit=12" target="_blank" rel="noopener">지역보험료 부과/산정</a> ·
+    <a href="https://www.nhis.or.kr/nhis/policy/wbhada08000m01.do" target="_blank" rel="noopener">보험료 산정방법(지역가입자)</a> ·
+    대한민국 정책브리핑 <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148971474" target="_blank" rel="noopener">2027년 건강보험료율 7.19% 동결</a> ·
+    <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148974757" target="_blank" rel="noopener">2027년 장기요양보험료율 0.9994%</a>
+    (국민건강보험법 제69·71·72조, 시행령 제41·42·44조 및 별표 4)
+  </p>
+</section>
+
+<script>
+(function(){
+  "use strict";
+  /* 연도별 기준: 건강보험료율·재산 점수당 금액·장기요양보험료율(소득 대비)·월 상/하한 */
+  var RATES = {
+    2026:{healthRate:0.0719, pointWon:211.5, ltcRate:0.009448, floor:20160, cap:4591740},
+    2027:{healthRate:0.0719, pointWon:211.5, ltcRate:0.009994, floor:20160, cap:4591740} /* 상·하한은 2026년 값 임시 적용 */
+  };
+  /* 재산등급별 점수표: [공제 후 재산금액 상한(만원), 점수] — 국민건강보험공단 공시 표 */
+  var GRADES = [
+    [450,22],[900,44],[1350,66],[1800,97],[2250,122],[2700,146],[3150,171],[3600,195],[4050,219],[4500,244],
+    [5020,268],[5590,294],[6220,320],[6930,344],[7710,365],[8590,386],[9570,412],[10700,439],[11900,465],[13300,490],
+    [14800,516],[16400,535],[18300,559],[20400,586],[22700,611],[25300,637],[28100,659],[31300,681],[34900,706],[38800,731],
+    [43200,757],[48100,785],[53600,812],[59700,841],[66500,881],[74000,921],[82400,961],[91800,1001],[103000,1041],[114000,1091],
+    [127000,1141],[142000,1191],[158000,1241],[176000,1291],[196000,1341],[218000,1391],[242000,1451],[270000,1511],[300000,1571],[330000,1641],
+    [363000,1711],[399300,1781],[439230,1851],[483153,1921],[531468,1991],[584615,2061],[643077,2131],[707385,2201],[778124,2271],[Infinity,2341]
+  ];
+  var BASIC_DEDUCTION = 100000000; /* 재산 기본공제 1억원 */
+  var FIN_EXEMPT = 10000000;       /* 이자·배당 합계 연 1,000만원 이하 제외 */
+
+  function floor10(n){ return Math.floor(n/10)*10; }
+
+  /* input: 만원 단위 {year,biz,fin,labor,pension,prop,propRatio,deposit,rent,loan} */
+  function calc(input){
+    var r = RATES[input.year] || RATES[2026];
+    var W = 10000;
+    var finApplied = (input.fin*W <= FIN_EXEMPT) ? 0 : input.fin*W;
+    var assessed = input.biz*W + finApplied + input.labor*W*0.5 + input.pension*W*0.5;
+    var monthlyIncome = assessed/12;
+    var incomePremium, incomeFloored = false;
+    if (monthlyIncome <= 280000){ incomePremium = r.floor; incomeFloored = true; }
+    else { incomePremium = floor10(monthlyIncome * r.healthRate); }
+
+    var propBase = input.prop*W*input.propRatio;
+    var rentEval = (input.deposit*W + input.rent*W*40) * 0.3;
+    var propTotal = Math.max(0, propBase + rentEval - input.loan*W);
+    var afterDeduction = Math.max(0, propTotal - BASIC_DEDUCTION);
+    var grade = 0, points = 0;
+    if (afterDeduction > 0){
+      var manwon = afterDeduction / W;
+      for (var i=0;i<GRADES.length;i++){
+        if (manwon <= GRADES[i][0]){ grade = i+1; points = GRADES[i][1]; break; }
+      }
+    }
+    var propPremium = floor10(points * r.pointWon);
+    var healthRaw = incomePremium + propPremium;
+    var health = Math.min(healthRaw, r.cap);
+    var capped = healthRaw > r.cap;
+    var ltc = floor10(health * (r.ltcRate / r.healthRate));
+    return {
+      year:input.year, rates:r, finApplied:finApplied, assessed:assessed,
+      monthlyIncome:monthlyIncome, incomePremium:incomePremium, incomeFloored:incomeFloored,
+      propBase:propBase, rentEval:rentEval, propTotal:propTotal,
+      afterDeduction:afterDeduction, grade:grade, points:points,
+      propPremium:propPremium, health:health, capped:capped, ltc:ltc, total:health+ltc
+    };
+  }
+
+  /* Node 등에서 검증할 수 있도록 노출 (브라우저 동작에는 영향 없음) */
+  if (typeof module !== "undefined" && module.exports){ module.exports = {calc:calc, GRADES:GRADES, RATES:RATES}; }
+  if (typeof document === "undefined") return;
+
+  var root = document.getElementById("nhisCalc");
+  if (!root) return;
+  var year = 2026;
+  var ids = ["ncBiz","ncFin","ncLabor","ncPension","ncProp","ncDeposit","ncRent","ncLoan"];
+  function el(id){ return document.getElementById(id); }
+  function fmt(n){ return Math.round(n).toLocaleString("ko-KR"); }
+  function won(n){ return fmt(n) + "원"; }
+  function manwonLabel(manwon){
+    if (!manwon) return "0원";
+    var eok = Math.floor(manwon/10000), rest = manwon%10000, s = "";
+    if (eok) s += fmt(eok) + "억 ";
+    if (rest || !eok) s += fmt(rest) + "만원"; else s = s.trim() + "원";
+    return s + " (" + won(manwon*10000) + ")";
+  }
+  function readManwon(id){
+    var v = parseFloat(el(id).value.replace(/[^0-9.]/g,""));
+    return isNaN(v) || v < 0 ? 0 : v;
+  }
+
+  function renderGradeTable(hitGrade){
+    var html = "<tr><th>등급</th><th>공제 후 재산금액(만원)</th><th>점수</th><th>등급</th><th>공제 후 재산금액(만원)</th><th>점수</th></tr>";
+    for (var i=0;i<30;i++){
+      html += "<tr" + ((hitGrade===i+1||hitGrade===i+31) ? ' class="nc-hit"' : "") + ">";
+      [i, i+30].forEach(function(j){
+        var lo = j===0 ? 0 : GRADES[j-1][0];
+        var range = GRADES[j][0]===Infinity ? fmt(lo)+" 초과" : (j===0 ? fmt(GRADES[j][0])+" 이하" : fmt(lo)+" 초과 ~ "+fmt(GRADES[j][0])+" 이하");
+        html += "<td>"+(j+1)+"</td><td>"+range+"</td><td>"+fmt(GRADES[j][1])+"</td>";
+      });
+      html += "</tr>";
+    }
+    el("ncGradeTable").innerHTML = html;
+  }
+
+  function update(){
+    var input = {
+      year:year, biz:readManwon("ncBiz"), fin:readManwon("ncFin"),
+      labor:readManwon("ncLabor"), pension:readManwon("ncPension"),
+      prop:readManwon("ncProp"), propRatio:parseFloat(el("ncPropMode").value),
+      deposit:readManwon("ncDeposit"), rent:readManwon("ncRent"), loan:readManwon("ncLoan")
+    };
+    ids.forEach(function(id){
+      var hint = root.querySelector('[data-hint="'+id+'"]');
+      if (hint) hint.textContent = "= " + manwonLabel(readManwon(id));
+    });
+    var r = calc(input), rt = r.rates;
+    el("ncTotalLabel").textContent = "월 납부액 합계 (" + year + "년 기준)";
+    el("ncTotal").textContent = won(r.total);
+    el("ncTotalYear").textContent = "연 환산 " + won(r.total*12);
+    el("ncIncomePremium").textContent = won(r.incomePremium);
+    el("ncIncomeFormula").textContent = r.incomeFloored
+      ? "소득월액 28만원 이하 → 하한액 적용"
+      : "소득월액 " + won(r.monthlyIncome) + " × 7.19%";
+    el("ncPropPremium").textContent = won(r.propPremium);
+    el("ncPropFormula").textContent = r.points
+      ? r.grade + "등급 " + fmt(r.points) + "점 × 211.5원"
+      : "기본공제 1억원 이하 → 0점";
+    el("ncHealth").textContent = won(r.health) + (r.capped ? " (상한 적용)" : "");
+    el("ncLtc").textContent = won(r.ltc);
+    el("ncLtcFormula").textContent = "건강보험료 × (" + (rt.ltcRate*100).toFixed(4) + "% ÷ 7.19%) ≈ " +
+      (rt.ltcRate/rt.healthRate*100).toFixed(2) + "%";
+
+    var steps = [];
+    steps.push("반영 소득 합계: 사업·기타 " + won(input.biz*10000) + " + 이자·배당 " + won(r.finApplied) +
+      (input.fin>0 && r.finApplied===0 ? " (연 1,000만원 이하 제외)" : "") +
+      " + 근로 50% " + won(input.labor*5000) + " + 연금 50% " + won(input.pension*5000) +
+      " = 연 " + won(r.assessed));
+    steps.push("소득월액 = 연 " + won(r.assessed) + " ÷ 12 = " + won(r.monthlyIncome) +
+      (r.incomeFloored ? " → 28만원 이하이므로 소득보험료는 하한액 " + won(rt.floor)
+                      : " → 소득보험료 = 소득월액 × 7.19% = " + won(r.incomePremium)) +
+      " <small>(소득은 점수제가 아닌 정률제입니다)</small>");
+    steps.push("재산 합계: 부동산 과세표준 " + won(r.propBase) +
+      (r.rentEval ? " + 전월세 평가액 " + won(r.rentEval) : "") +
+      (input.loan ? " − 대출 공제 " + won(input.loan*10000) : "") + " = " + won(r.propTotal));
+    steps.push("기본공제 1억원 차감: " + won(r.propTotal) + " − 100,000,000원 = " + won(r.afterDeduction) +
+      (r.points ? " → " + r.grade + "등급 " + fmt(r.points) + "점 → 재산보험료 = " + fmt(r.points) + "점 × 211.5원 = " + won(r.propPremium)
+                : " → 공제 이하이므로 재산보험료 0원"));
+    steps.push("건강보험료 = 소득보험료 " + won(r.incomePremium) + " + 재산보험료 " + won(r.propPremium) +
+      " = " + won(r.health) + (r.capped ? " (월 상한 " + won(rt.cap) + " 적용)" : ""));
+    steps.push("장기요양보험료 = 건강보험료 × (" + (rt.ltcRate*100).toFixed(4) + "% ÷ 7.19%) = " + won(r.ltc));
+    steps.push("<b>월 합계 = " + won(r.health) + " + " + won(r.ltc) + " = " + won(r.total) + "</b>");
+    el("ncSteps").innerHTML = steps.map(function(s){ return "<li>"+s+"</li>"; }).join("");
+    renderGradeTable(r.grade);
+  }
+
+  ids.forEach(function(id){
+    el(id).addEventListener("input", function(){
+      var raw = this.value.replace(/[^0-9]/g,"");
+      this.value = raw ? parseInt(raw,10).toLocaleString("ko-KR") : "";
+      update();
+    });
+  });
+  el("ncPropMode").addEventListener("change", update);
+  root.querySelectorAll(".nc-years button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      year = parseInt(btn.getAttribute("data-year"),10);
+      root.querySelectorAll(".nc-years button").forEach(function(b){
+        b.setAttribute("aria-pressed", b===btn ? "true" : "false");
+      });
+      update();
+    });
+  });
+  el("ncReset").addEventListener("click", function(){
+    ids.forEach(function(id){ el(id).value = "0"; });
+    el("ncPropMode").value = "1";
+    update();
+  });
+  update();
+})();
+</script>
+
+<footer class="rk-foot">
+  <div class="rk-foot-in">
+    <div>
+      <strong>부동산 계산소</strong>
+      <p>대출·임대수익률·취득세·양도세·전세대출·건강보험료·중개보수를 숫자로 먼저 확인하는 무료 계산기 모음입니다. 회원가입도, 개인정보 입력도 없습니다.</p>
+    </div>
+    <nav aria-label="바닥글 메뉴">
+        <a href="index.html">홈</a>
+        <a href="daehwan.html">대환대출 계산기</a>
+        <a href="rental-yield.html">임대수익률 계산기</a>
+        <a href="acquisition-tax.html">취득세 계산기</a>
+        <a href="yangdo-tax.html">양도세 계산기</a>
+        <a href="jeonse-loan.html">전세대출 계산기</a>
+        <a href="health-insurance.html">건강보험료 계산기</a>
+        <a href="brokerage-fee.html">중개보수 계산기</a>
+        <a href="about.html">사이트 소개</a>
+        <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+  </div>
+  <p class="rk-copy">본 계산 결과는 참고용 모의 계산이며, 실제 세액·대출 조건은 관할 지자체·금융기관·세무사 확인이 필요합니다. © <span id="rk-year">2026</span> 부동산 계산소</p>
+</footer>
+<script>document.getElementById("rk-year").textContent=new Date().getFullYear();</script>
+</body>
+</html>

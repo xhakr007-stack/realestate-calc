@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>양도소득세 계산기 (2026~2027년 주택 기준)</title>
+<meta name="description" content="1세대 1주택 비과세 12억, 장기보유특별공제, 다주택 중과와 2027년 한시 완화를 반영한 주택 양도소득세 계산기">
+<!--
+  사용법: 이 파일 하나만으로 동작합니다(외부 라이브러리 없음).
+  웹사이트에 붙일 때는 <style>부터 </script>까지, 또는 body 안의 .cgt-wrap 블록과
+  style/script를 함께 복사하세요. 클래스명에 cgt- 접두사를 써서 기존 사이트와 충돌을 줄였습니다.
+  기준일: 2026-12-13 확인. 2027년 중과 완화·장기거주 기본공제는 2026-12-02 국회 본회의를 통과했으나
+  기준일 현재 공포 전이며, 완화 대상 주택 범위는 시행령으로 정해질 예정입니다.
+-->
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:#f4f6f9;color:#1c2430;line-height:1.55}
+  .cgt-wrap{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+  .cgt-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(15,35,70,.06)}
+  .cgt-wrap h1{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
+  .cgt-sub{color:#5b6b7f;margin:0 0 18px;font-size:14px}
+  .cgt-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:760px){.cgt-grid{grid-template-columns:1fr}.cgt-card{padding:18px}.cgt-wrap h1{font-size:22px}}
+  .cgt-field{margin-bottom:14px}
+  .cgt-field label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+  .cgt-field .cgt-hint{font-weight:400;color:#718096;font-size:12px}
+  .cgt-field input[type=text],.cgt-field input[type=date],.cgt-field input[type=number],.cgt-field select{
+    width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#fff;color:#1c2430}
+  .cgt-field input:focus,.cgt-field select:focus{outline:2px solid #2563eb;outline-offset:1px;border-color:#2563eb}
+  .cgt-amt-note{font-size:12px;color:#2563eb;min-height:16px;margin-top:3px}
+  .cgt-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cgt-check{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:10px 0;cursor:pointer}
+  .cgt-check input{margin-top:3px;width:17px;height:17px;flex:none}
+  .cgt-result{background:#0f2a52;color:#fff;border-radius:14px;padding:20px;text-align:center;margin-bottom:16px}
+  .cgt-result .cgt-r-label{font-size:14px;opacity:.85}
+  .cgt-result .cgt-r-total{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:4px 0;word-break:break-all}
+  .cgt-result .cgt-r-split{font-size:14px;opacity:.92}
+  .cgt-badge{display:inline-block;background:#e8effc;color:#1d4ed8;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px 2px 2px 0}
+  .cgt-badge.warn{background:#fef3c7;color:#92400e}
+  .cgt-badge.good{background:#dcfce7;color:#166534}
+  table.cgt-steps{width:100%;border-collapse:collapse;font-size:14px}
+  table.cgt-steps th,table.cgt-steps td{padding:9px 6px;border-bottom:1px solid #e8edf3;text-align:left;vertical-align:top}
+  table.cgt-steps td.cgt-num{text-align:right;font-weight:700;white-space:nowrap}
+  table.cgt-steps .cgt-detail{display:block;font-weight:400;color:#718096;font-size:12px;margin-top:2px}
+  .cgt-note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:14px 16px;font-size:13px;margin-top:18px}
+  .cgt-note strong{color:#92400e}
+  .cgt-sources{font-size:13px;color:#475569;margin-top:18px}
+  .cgt-sources a{color:#2563eb}
+  .cgt-sources li{margin:4px 0}
+  details.cgt-rates{margin-top:16px;font-size:13px}
+  details.cgt-rates summary{cursor:pointer;font-weight:700}
+  details.cgt-rates table{width:100%;border-collapse:collapse;margin-top:8px}
+  details.cgt-rates th,details.cgt-rates td{border:1px solid #e2e8f0;padding:6px 8px;text-align:right}
+  details.cgt-rates th:first-child,details.cgt-rates td:first-child{text-align:left}
+  .cgt-presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .cgt-presets button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+  .cgt-presets button:hover{border-color:#2563eb;color:#2563eb}
+</style>
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0f2f4a">
+<link rel="canonical" href="https://xhakr007-stack.github.io/realestate-calc/yangdo-tax.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="부동산 계산소">
+<meta property="og:title" content="양도소득세 계산기 (2026~2027년 주택 기준)">
+<meta property="og:description" content="1세대 1주택 비과세 12억, 장기보유특별공제, 다주택 중과와 2027년 한시 완화를 반영한 주택 양도소득세 계산기">
+<meta property="og:url" content="https://xhakr007-stack.github.io/realestate-calc/yangdo-tax.html">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://xhakr007-stack.github.io/realestate-calc/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2f4a'/%3E%3Cpath d='M9 9h6v6H9zm8 0h6v6h-6zM9 17h6v6H9zm8 0h6v6h-6z' fill='%23ffffff' opacity='.92'/%3E%3C/svg%3E">
+
+<style>
+  /* 부동산 계산소 공통 상단 내비게이션 — 각 계산기 고유 스타일과 충돌하지 않도록 rk- 접두사 사용 */
+  .rk-head{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid #e1e6e0;
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    letter-spacing:-.012em;-webkit-text-size-adjust:100%}
+  .rk-head-in{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:62px;
+    width:min(1080px,100% - 40px);margin-inline:auto}
+  .rk-brand{display:inline-flex;align-items:center;gap:9px;color:#0d1b2a;font-weight:800;font-size:1.02rem;
+    text-decoration:none;letter-spacing:-.03em;white-space:nowrap;line-height:1.15}
+  .rk-brand i{width:28px;height:28px;border-radius:8px;background:#0f2f4a;color:#fff;font-style:normal;
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .rk-brand i svg{width:16px;height:16px;display:block}
+  .rk-brand span small{display:block;font-size:.6rem;font-weight:600;letter-spacing:.12em;color:#5f7080;
+    text-transform:uppercase;line-height:1.2;margin-top:2px}
+  .rk-nav{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+  .rk-nav::-webkit-scrollbar{display:none}
+  .rk-nav a{color:#33465a;font-size:.86rem;font-weight:600;padding:8px 10px;border-radius:8px;
+    text-decoration:none;white-space:nowrap}
+  .rk-nav a:hover{background:#f9faf6;text-decoration:none}
+  .rk-nav a[aria-current="page"]{background:#e6f2ed;color:#0e7a5f}
+  .rk-foot{margin-top:52px;padding:32px 0 38px;background:#0b2033;color:#a9bcc9;font-size:.85rem;
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    letter-spacing:-.012em}
+  .rk-foot-in{width:min(1080px,100% - 40px);margin-inline:auto;display:flex;flex-wrap:wrap;
+    gap:14px 28px;justify-content:space-between;align-items:flex-start}
+  .rk-foot strong{color:#fff;font-size:.98rem;letter-spacing:-.02em;display:block;margin-bottom:6px}
+  .rk-foot p{margin:0;color:#94aab8;max-width:44ch;line-height:1.7}
+  .rk-foot nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  .rk-foot a{color:#d9e6ee;text-decoration:none;font-size:.84rem}
+  .rk-foot a:hover{text-decoration:underline}
+  .rk-foot .rk-copy{width:min(1080px,100% - 40px);margin:22px auto 0;padding-top:16px;
+    border-top:1px solid rgba(255,255,255,.09);color:#7f97a6;font-size:.75rem}
+  /* 좁은 화면에서 계산기 내부 2단 그리드가 페이지 폭을 밀어내지 않도록 */
+  .nhis-calc .nc-grid>*,.broker-calc .bc-grid>*,.cgt-grid>*,.grid>*,.row2>*{min-width:0}
+  @media(max-width:760px){
+    .rk-head{position:static}
+    .rk-head-in{width:calc(100% - 26px);flex-wrap:wrap;gap:2px;min-height:0;padding:8px 0 4px}
+    .rk-brand span small{display:none}
+    .rk-nav{width:100%;flex-wrap:wrap;overflow:visible;gap:1px;padding-bottom:2px}
+    .rk-nav a{padding:6px 8px;font-size:.82rem}
+    .rk-foot-in,.rk-foot .rk-copy{width:calc(100% - 26px)}
+  }
+</style>
+</head>
+<body>
+<header class="rk-head">
+  <div class="rk-head-in">
+    <a class="rk-brand" href="index.html" aria-label="부동산 계산소 홈"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></i><span>부동산 계산소<small>Real Estate Calc</small></span></a>
+    <nav class="rk-nav" aria-label="주요 계산기">
+      <a href="daehwan.html">대환대출</a>
+      <a href="rental-yield.html">임대수익률</a>
+      <a href="acquisition-tax.html">취득세</a>
+      <a href="yangdo-tax.html" aria-current="page">양도세</a>
+      <a href="jeonse-loan.html">전세대출</a>
+      <a href="health-insurance.html">건강보험료</a>
+      <a href="brokerage-fee.html">중개보수</a>
+    </nav>
+  </div>
+</header>
+
+<div class="cgt-wrap">
+  <div class="cgt-card">
+    <h1>양도소득세 계산기</h1>
+    <p class="cgt-sub">주택 양도 기준 · 2026~2027년 법령 반영 (기준일 2026-12-13) · 입력하면 실시간으로 계산됩니다</p>
+
+    <div class="cgt-presets">
+      <button type="button" data-preset="one">예시 ① 1주택 고가주택</button>
+      <button type="button" data-preset="multi2026">예시 ② 2주택 중과 (2026년 양도)</button>
+      <button type="button" data-preset="multi2027">예시 ③ 2주택 중과 완화 (2027년 양도)</button>
+      <button type="button" data-preset="short">예시 ④ 단기 보유</button>
+    </div>
+
+    <div class="cgt-grid">
+      <div>
+        <div class="cgt-field">
+          <label for="cgt-sale">양도가액 (원)</label>
+          <input type="text" id="cgt-sale" inputmode="numeric" value="1,500,000,000">
+          <div class="cgt-amt-note" id="cgt-sale-note"></div>
+        </div>
+        <div class="cgt-field">
+          <label for="cgt-acq">취득가액 (원)</label>
+          <input type="text" id="cgt-acq" inputmode="numeric" value="800,000,000">
+          <div class="cgt-amt-note" id="cgt-acq-note"></div>
+        </div>
+        <div class="cgt-field">
+          <label for="cgt-exp">필요경비 (원) <span class="cgt-hint">취득세·중개수수료·자본적 지출 등</span></label>
+          <input type="text" id="cgt-exp" inputmode="numeric" value="30,000,000">
+          <div class="cgt-amt-note" id="cgt-exp-note"></div>
+        </div>
+        <div class="cgt-row2">
+          <div class="cgt-field">
+            <label for="cgt-acq-date">취득일</label>
+            <input type="date" id="cgt-acq-date" value="2016-12-13">
+          </div>
+          <div class="cgt-field">
+            <label for="cgt-sale-date">양도일 <span class="cgt-hint">잔금일·등기일 중 빠른 날</span></label>
+            <input type="date" id="cgt-sale-date" value="2026-12-13">
+          </div>
+        </div>
+        <div class="cgt-row2">
+          <div class="cgt-field">
+            <label for="cgt-res-y">거주기간 (년)</label>
+            <input type="number" id="cgt-res-y" min="0" max="60" value="10">
+          </div>
+          <div class="cgt-field">
+            <label for="cgt-res-m">거주기간 (개월)</label>
+            <input type="number" id="cgt-res-m" min="0" max="11" value="0">
+          </div>
+        </div>
+        <div class="cgt-field">
+          <label for="cgt-houses">양도일 현재 세대 보유 주택 수 <span class="cgt-hint">조합원입주권·분양권 포함</span></label>
+          <select id="cgt-houses">
+            <option value="1" selected>1주택</option>
+            <option value="2">2주택</option>
+            <option value="3">3주택 이상</option>
+          </select>
+        </div>
+        <label class="cgt-check"><input type="checkbox" id="cgt-adj-sale"> 양도하는 주택이 양도일 현재 <b>조정대상지역</b>에 있음</label>
+        <label class="cgt-check"><input type="checkbox" id="cgt-adj-acq"> 취득 당시 조정대상지역이었음 <span class="cgt-hint">(1주택 비과세는 2년 거주 필요)</span></label>
+        <label class="cgt-check"><input type="checkbox" id="cgt-special"> 일시적 2주택 등 <b>1세대 1주택 비과세 특례</b>에 해당함</label>
+        <label class="cgt-check"><input type="checkbox" id="cgt-heavy-exempt"> 장기임대주택 등 <b>다주택 중과 제외</b> 주택임</label>
+        <label class="cgt-check"><input type="checkbox" id="cgt-relief2026"> 2026.5.10~12.31 양도분을 <b>2027년 이후 신고</b>해 완화세율(+5/+10%p)을 적용받음 <span class="cgt-hint">(개정법 부칙 특례·대상 주택은 시행령 예정)</span></label>
+      </div>
+
+      <div>
+        <div class="cgt-result">
+          <div class="cgt-r-label">총 납부세액 (양도소득세 + 지방소득세)</div>
+          <div class="cgt-r-total" id="cgt-total">-</div>
+          <div class="cgt-r-split" id="cgt-split">-</div>
+        </div>
+        <div id="cgt-badges" style="margin-bottom:10px"></div>
+        <table class="cgt-steps"><tbody id="cgt-steps"></tbody></table>
+      </div>
+    </div>
+
+    <details class="cgt-rates">
+      <summary>적용 기준표 보기 (기본세율 · 장기보유특별공제 · 중과 가산)</summary>
+      <table>
+        <tr><th>과세표준</th><th>기본세율</th><th>누진공제</th></tr>
+        <tr><td>1,400만원 이하</td><td>6%</td><td>-</td></tr>
+        <tr><td>1,400만원 초과 ~ 5,000만원 이하</td><td>15%</td><td>126만원</td></tr>
+        <tr><td>5,000만원 초과 ~ 8,800만원 이하</td><td>24%</td><td>576만원</td></tr>
+        <tr><td>8,800만원 초과 ~ 1억 5,000만원 이하</td><td>35%</td><td>1,544만원</td></tr>
+        <tr><td>1억 5,000만원 초과 ~ 3억원 이하</td><td>38%</td><td>1,994만원</td></tr>
+        <tr><td>3억원 초과 ~ 5억원 이하</td><td>40%</td><td>2,594만원</td></tr>
+        <tr><td>5억원 초과 ~ 10억원 이하</td><td>42%</td><td>3,594만원</td></tr>
+        <tr><td>10억원 초과</td><td>45%</td><td>6,594만원</td></tr>
+      </table>
+      <p>단기 보유(주택): 1년 미만 70%, 1년 이상 2년 미만 60%. 기본세율·중과세율과 겹치면 세액이 큰 쪽을 적용합니다.<br>
+      장기보유특별공제: 일반 주택은 보유 3년 이상 연 2%(최대 30%, 표1). 2년 이상 거주한 1세대 1주택은 보유 연 4%(최대 40%)+거주 연 4%(최대 40%)=최대 80%(표2). 다주택 중과 대상은 공제 배제.<br>
+      다주택 중과 가산(조정대상지역, 기본세율에 가산): 2026.5.9까지 유예 → 2026.5.10~12.31 양도분 2주택 +20%p·3주택 이상 +30%p(2027년 이후 신고 시 완화 특례 +5/+10%p, 대상 주택은 시행령 예정) → 2027년 양도분 +5/+10%p → 2028년 +10/+15%p → 2029년 이후 +20/+30%p.<br>
+      기본공제 연 250만원. 단, 2027년 이후 양도하는 거주 10년 이상·양도가액 30억원 이하 1세대 1주택(장기거주주택)은 연 2,500만원(개정법, 기준일 현재 공포 전). 지방소득세는 양도소득세의 10%.</p>
+    </details>
+
+    <div class="cgt-note">
+      <strong>꼭 확인하세요.</strong> 이 계산기는 일반적인 주택 양도를 가정한 참고용 추정입니다.
+      일시적 2주택·상속·혼인·동거봉양·재건축/재개발·장기임대·감면 특례, 부부 공동명의 지분별 계산,
+      취득가액 환산, 같은 해 다른 자산 양도와의 합산, 미등기·비거주자 등 모든 예외를 다룰 수 없습니다.
+      2027년 중과 완화와 장기거주 기본공제는 2026-12-02 국회 본회의를 통과했으나 기준일(2026-12-13) 현재 공포 전이고
+      완화 대상 주택 범위는 시행령으로 정해질 예정이라, 공포·시행령 내용에 따라 달라질 수 있습니다.
+      2028년 이후 양도분은 장기보유특별공제가 거주기간 중심(장기거주 소득공제)으로 바뀌므로 이 계산기의 공제율이 맞지 않을 수 있습니다.
+      실제 신고 전에는 홈택스 모의계산이나 세무 전문가에게 확인하세요.
+    </div>
+
+    <div class="cgt-sources">
+      <b>공식 출처</b>
+      <ul>
+        <li>국세청 양도소득세 세액계산요령: <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?mi=2315&amp;cntntsId=7675" target="_blank" rel="noopener">nts.go.kr</a></li>
+        <li>국세청 보도자료 「다주택 중과유예 종료」(2026-03-01): <a href="https://s.nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&amp;nttSn=1349339" target="_blank" rel="noopener">s.nts.go.kr</a></li>
+        <li>소득세법 제104조(양도소득세의 세율) 국가법령정보센터: <a href="https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1034035403" target="_blank" rel="noopener">law.go.kr</a></li>
+        <li>홈택스 양도소득세 모의계산: <a href="https://www.hometax.go.kr" target="_blank" rel="noopener">hometax.go.kr</a></li>
+      </ul>
+      <p>근거 조문: 소득세법 제89조(1세대 1주택 비과세·12억), 제95조(장기보유특별공제), 제97조(필요경비), 제103조(기본공제 250만원), 제104조(세율·중과), 시행령 제154조·제159조의4·제167조의3, 지방세법 제103조의3(지방소득세 10%).</p>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ===== 순수 계산 로직 (검증용으로 분리) ===== */
+var CGT_BRACKETS = [ // [과세표준 상한, 세율, 누진공제]
+  [14000000, 0.06, 0],
+  [50000000, 0.15, 1260000],
+  [88000000, 0.24, 5760000],
+  [150000000, 0.35, 15440000],
+  [300000000, 0.38, 19940000],
+  [500000000, 0.40, 25940000],
+  [1000000000, 0.42, 35940000],
+  [Infinity, 0.45, 65940000]
+];
+function cgtBracket(base){
+  for (var i=0;i<CGT_BRACKETS.length;i++){ if (base <= CGT_BRACKETS[i][0]) return CGT_BRACKETS[i]; }
+  return CGT_BRACKETS[CGT_BRACKETS.length-1];
+}
+/* 다주택 중과 가산율(%p를 소수로). 양도일 기준 */
+function cgtHeavyAdd(saleDateStr, houses, relief2026){
+  var d = saleDateStr; // YYYY-MM-DD 문자열 비교
+  var two = houses === 2;
+  if (d <= "2026-05-09") return 0;                       // 중과 유예 기간
+  if (d <= "2026-12-31") return relief2026 ? (two?0.05:0.10) : (two?0.20:0.30);
+  if (d <= "2027-12-31") return two?0.05:0.10;           // 2027 한시 완화
+  if (d <= "2028-12-31") return two?0.10:0.15;           // 2028 한시 완화
+  return two?0.20:0.30;                                  // 2029 이후 원복
+}
+function cgtFullYears(fromStr, toStr){
+  var a = new Date(fromStr+"T00:00:00"), b = new Date(toStr+"T00:00:00");
+  if (isNaN(a) || isNaN(b) || b < a) return -1;
+  var y = b.getFullYear() - a.getFullYear();
+  var anniv = new Date(a); anniv.setFullYear(a.getFullYear()+y);
+  if (anniv > b) y--;
+  return y;
+}
+/*
+ input: {sale, acq, exp, acqDate, saleDate, resYears(소수 가능), houses(1|2|3),
+         adjSale, adjAcq, special, heavyExempt, relief2026}
+*/
+function calculateCGT(inp){
+  var r = { steps:[], badges:[] };
+  var gain = inp.sale - inp.acq - inp.exp;
+  var holdFull = cgtFullYears(inp.acqDate, inp.saleDate);      // 만 보유연수
+  var holdDays = (new Date(inp.saleDate) - new Date(inp.acqDate)) / 86400000;
+  var holdYearsExact = holdDays / 365.2425;
+  r.gain = gain; r.holdFull = holdFull;
+  r.steps.push({label:"① 양도차익", detail:"양도가액 − 취득가액 − 필요경비", amount:gain});
+  if (holdFull < 0){ r.error = "양도일이 취득일보다 빠릅니다. 날짜를 확인하세요."; return r; }
+  if (gain <= 0){
+    r.taxableGain=0; r.ltRate=0; r.ltDeduction=0; r.income=0; r.basicDeduction=0;
+    r.base=0; r.tax=0; r.localTax=0; r.total=0; r.rateLabel="양도차익 없음";
+    r.badges.push({t:"양도차익이 없어 세금 없음", cls:"good"});
+    return r;
+  }
+  /* 1세대 1주택 비과세 요건: 2년 보유 + (취득 당시 조정지역이면 2년 거주) */
+  var oneHouse = inp.houses === 1 || inp.special;
+  var exemptEligible = oneHouse && holdYearsExact >= 2 && (!inp.adjAcq || inp.resYears >= 2);
+  r.exemptEligible = exemptEligible;
+  var taxableGain;
+  if (exemptEligible && inp.sale <= 1200000000){
+    r.steps.push({label:"② 1세대 1주택 비과세", detail:"양도가액 12억원 이하 전액 비과세 (소득세법 제89조)", amount:0});
+    r.taxableGain=0; r.ltRate=0; r.ltDeduction=0; r.income=0; r.basicDeduction=0;
+    r.base=0; r.tax=0; r.localTax=0; r.total=0; r.rateLabel="비과세";
+    r.badges.push({t:"1세대 1주택 비과세 (12억 이하)", cls:"good"});
+    return r;
+  }
+  if (exemptEligible){
+    taxableGain = Math.floor(gain * (inp.sale - 1200000000) / inp.sale);
+    r.steps.push({label:"② 과세 대상 양도차익 (고가주택 안분)",
+      detail:"양도차익 × (양도가액 − 12억) ÷ 양도가액", amount:taxableGain});
+    r.badges.push({t:"1세대 1주택 고가주택 (12억 초과분만 과세)", cls:"good"});
+  } else {
+    taxableGain = gain;
+    r.steps.push({label:"② 과세 대상 양도차익", detail: oneHouse
+      ? "비과세 요건 미충족(보유 2년·조정지역 취득 시 거주 2년 확인) → 전액 과세"
+      : "다주택 → 전액 과세", amount:taxableGain});
+    if (oneHouse) r.badges.push({t:"1주택이나 비과세 요건 미충족으로 계산", cls:"warn"});
+  }
+  r.taxableGain = taxableGain;
+
+  /* 다주택 중과 여부 */
+  var heavyTarget = inp.houses >= 2 && inp.adjSale && !inp.heavyExempt && !inp.special;
+  var heavyAdd = heavyTarget ? cgtHeavyAdd(inp.saleDate, inp.houses, inp.relief2026) : 0;
+  r.heavyTarget = heavyTarget; r.heavyAdd = heavyAdd;
+  if (heavyTarget && heavyAdd === 0) r.badges.push({t:"다주택 중과 유예 기간 양도 (2026.5.9까지)", cls:"good"});
+  if (heavyAdd > 0) r.badges.push({t:"다주택 중과 +" + Math.round(heavyAdd*100) + "%p · 장기보유특별공제 배제", cls:"warn"});
+  if (inp.saleDate >= "2028-01-01") r.badges.push({t:"2028년 이후: 장기공제 개편 미반영 (참고용)", cls:"warn"});
+
+  /* 장기보유특별공제 */
+  var ltRate = 0, ltDetail = "";
+  if (heavyAdd > 0){
+    ltDetail = "다주택 중과 대상이라 배제";
+  } else if (holdFull >= 3){
+    if (oneHouse && inp.resYears >= 2){
+      var holdPart = Math.min(holdFull, 10) * 0.04;
+      var resPart = Math.min(Math.floor(inp.resYears), 10) * 0.04;
+      ltRate = holdPart + resPart;
+      ltDetail = "표2 1세대 1주택: 보유 " + Math.round(holdPart*100) + "% + 거주 " + Math.round(resPart*100) + "%";
+    } else {
+      ltRate = Math.min(holdFull * 0.02, 0.30);
+      ltDetail = "표1 일반: 보유 " + holdFull + "년 × 연 2% (최대 30%)";
+    }
+  } else {
+    ltDetail = "보유 3년 미만이라 없음";
+  }
+  var ltDeduction = Math.floor(taxableGain * ltRate);
+  r.ltRate = ltRate; r.ltDeduction = ltDeduction;
+  r.steps.push({label:"③ 장기보유특별공제 (" + Math.round(ltRate*100) + "%)", detail:ltDetail, amount:-ltDeduction});
+
+  var income = taxableGain - ltDeduction;
+  r.income = income;
+  r.steps.push({label:"④ 양도소득금액", detail:"과세 대상 양도차익 − 장기보유특별공제", amount:income});
+
+  /* 기본공제: 250만원, 2027+ 장기거주 1주택은 2,500만원 */
+  var longResidence = inp.saleDate >= "2027-01-01" && inp.houses === 1 &&
+                      inp.resYears >= 10 && inp.sale <= 3000000000;
+  var basic = Math.min(income, longResidence ? 25000000 : 2500000);
+  r.basicDeduction = basic; r.longResidence = longResidence;
+  r.steps.push({label:"⑤ 양도소득 기본공제", detail: longResidence
+    ? "장기거주 1주택(거주 10년 이상·양도가 30억 이하) 연 2,500만원 (2027년 양도분부터, 공포 전 개정법)"
+    : "연 250만원 (소득세법 제103조)", amount:-basic});
+  if (longResidence) r.badges.push({t:"장기거주 1주택 기본공제 2,500만원 적용", cls:"good"});
+
+  var base = Math.max(income - basic, 0);
+  r.base = base;
+  r.steps.push({label:"⑥ 과세표준", detail:"양도소득금액 − 기본공제", amount:base});
+
+  /* 세율: 기본/중과 vs 단기, 큰 세액 */
+  var br = cgtBracket(base);
+  var basicRate = br[1], progDeduction = br[2];
+  var taxBasicHeavy = Math.max(Math.floor(base * (basicRate + heavyAdd)) - progDeduction, 0);
+  var shortRate = holdYearsExact < 1 ? 0.70 : (holdYearsExact < 2 ? 0.60 : 0);
+  var taxShort = shortRate ? Math.floor(base * shortRate) : 0;
+  var tax, rateLabel;
+  if (taxShort > taxBasicHeavy){
+    tax = taxShort;
+    rateLabel = "단기 보유 세율 " + Math.round(shortRate*100) + "% (보유 " + (holdYearsExact<1?"1년 미만":"1년 이상 2년 미만") + ")";
+  } else {
+    tax = taxBasicHeavy;
+    rateLabel = "기본세율 " + Math.round(basicRate*100) + "%"
+      + (heavyAdd>0 ? " + 중과 " + Math.round(heavyAdd*100) + "%p" : "")
+      + " − 누진공제 " + progDeduction.toLocaleString("ko-KR") + "원";
+  }
+  r.tax = tax; r.rateLabel = rateLabel; r.basicRate = basicRate; r.progDeduction = progDeduction; r.shortRate = shortRate;
+  r.steps.push({label:"⑦ 양도소득세 산출세액", detail:"과세표준 × 세율 − 누진공제 · 적용: " + rateLabel, amount:tax});
+
+  var localTax = Math.floor(tax * 0.10);
+  r.localTax = localTax;
+  r.steps.push({label:"⑧ 지방소득세 (10%)", detail:"양도소득세의 10% (지방세법 제103조의3)", amount:localTax});
+
+  r.total = tax + localTax;
+  return r;
+}
+if (typeof module !== "undefined" && module.exports){ module.exports = { calculateCGT: calculateCGT }; }
+
+/* ===== 화면 연결 ===== */
+(function(){
+  if (typeof document === "undefined") return;
+  function $(id){ return document.getElementById(id); }
+  function parseAmt(v){ var n = parseInt(String(v).replace(/[^0-9]/g,""),10); return isNaN(n)?0:n; }
+  function fmt(n){ return Math.round(n).toLocaleString("ko-KR") + "원"; }
+  function amtNote(n){
+    if (!n) return "";
+    var eok = Math.floor(n/100000000), man = Math.round((n%100000000)/10000);
+    var s = "";
+    if (eok) s += eok.toLocaleString("ko-KR") + "억 ";
+    if (man) s += man.toLocaleString("ko-KR") + "만";
+    return s ? "= 약 " + s.trim() + "원" : "";
+  }
+  var amtIds = ["cgt-sale","cgt-acq","cgt-exp"];
+  amtIds.forEach(function(id){
+    $(id).addEventListener("input", function(){
+      var raw = this.value.replace(/[^0-9]/g,"");
+      this.value = raw ? parseInt(raw,10).toLocaleString("ko-KR") : "";
+      render();
+    });
+  });
+  ["cgt-acq-date","cgt-sale-date","cgt-res-y","cgt-res-m","cgt-houses",
+   "cgt-adj-sale","cgt-adj-acq","cgt-special","cgt-heavy-exempt","cgt-relief2026"]
+   .forEach(function(id){ $(id).addEventListener("input", render); $(id).addEventListener("change", render); });
+
+  function render(){
+    amtIds.forEach(function(id){ $(id+"-note").textContent = amtNote(parseAmt($(id).value)); });
+    var inp = {
+      sale: parseAmt($("cgt-sale").value), acq: parseAmt($("cgt-acq").value), exp: parseAmt($("cgt-exp").value),
+      acqDate: $("cgt-acq-date").value, saleDate: $("cgt-sale-date").value,
+      resYears: (parseFloat($("cgt-res-y").value)||0) + (parseFloat($("cgt-res-m").value)||0)/12,
+      houses: parseInt($("cgt-houses").value,10),
+      adjSale: $("cgt-adj-sale").checked, adjAcq: $("cgt-adj-acq").checked,
+      special: $("cgt-special").checked, heavyExempt: $("cgt-heavy-exempt").checked,
+      relief2026: $("cgt-relief2026").checked
+    };
+    if (!inp.acqDate || !inp.saleDate){ $("cgt-total").textContent = "날짜를 입력하세요"; return; }
+    var r = calculateCGT(inp);
+    if (r.error){ $("cgt-total").textContent = "-"; $("cgt-split").textContent = r.error;
+      $("cgt-steps").innerHTML=""; $("cgt-badges").innerHTML=""; return; }
+    $("cgt-total").textContent = fmt(r.total);
+    $("cgt-split").textContent = "양도소득세 " + fmt(r.tax) + " + 지방소득세 " + fmt(r.localTax)
+      + " · 보유 " + r.holdFull + "년(만) · " + r.rateLabel;
+    $("cgt-badges").innerHTML = r.badges.map(function(b){
+      return '<span class="cgt-badge '+(b.cls||"")+'">'+b.t+"</span>"; }).join("");
+    $("cgt-steps").innerHTML = r.steps.map(function(s){
+      var amt = s.amount < 0 ? "−" + fmt(-s.amount) : fmt(s.amount);
+      return "<tr><td>" + s.label + '<span class="cgt-detail">' + s.detail + '</span></td><td class="cgt-num">' + amt + "</td></tr>";
+    }).join("") + '<tr><td><b>총 납부세액</b></td><td class="cgt-num">' + fmt(r.total) + "</td></tr>";
+  }
+
+  var presets = {
+    one:        {sale:1500000000, acq:800000000, exp:30000000, acqDate:"2016-12-13", saleDate:"2026-12-13", resY:10, houses:"1", adjSale:false, adjAcq:false},
+    multi2026:  {sale:1000000000, acq:600000000, exp:0, acqDate:"2021-12-13", saleDate:"2026-12-13", resY:0, houses:"2", adjSale:true, adjAcq:true},
+    multi2027:  {sale:1000000000, acq:600000000, exp:0, acqDate:"2022-01-15", saleDate:"2027-01-15", resY:0, houses:"2", adjSale:true, adjAcq:true},
+    short:      {sale:700000000, acq:600000000, exp:0, acqDate:"2026-06-13", saleDate:"2026-12-13", resY:0, houses:"1", adjSale:false, adjAcq:false}
+  };
+  document.querySelectorAll("[data-preset]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var p = presets[btn.getAttribute("data-preset")];
+      $("cgt-sale").value = p.sale.toLocaleString("ko-KR");
+      $("cgt-acq").value = p.acq.toLocaleString("ko-KR");
+      $("cgt-exp").value = p.exp ? p.exp.toLocaleString("ko-KR") : "0";
+      $("cgt-acq-date").value = p.acqDate; $("cgt-sale-date").value = p.saleDate;
+      $("cgt-res-y").value = p.resY; $("cgt-res-m").value = 0;
+      $("cgt-houses").value = p.houses;
+      $("cgt-adj-sale").checked = p.adjSale; $("cgt-adj-acq").checked = p.adjAcq;
+      $("cgt-special").checked = false; $("cgt-heavy-exempt").checked = false; $("cgt-relief2026").checked = false;
+      render();
+    });
+  });
+  render();
+})();
+</script>
+
+<footer class="rk-foot">
+  <div class="rk-foot-in">
+    <div>
+      <strong>부동산 계산소</strong>
+      <p>대출·임대수익률·취득세·양도세·전세대출·건강보험료·중개보수를 숫자로 먼저 확인하는 무료 계산기 모음입니다. 회원가입도, 개인정보 입력도 없습니다.</p>
+    </div>
+    <nav aria-label="바닥글 메뉴">
+        <a href="index.html">홈</a>
+        <a href="daehwan.html">대환대출 계산기</a>
+        <a href="rental-yield.html">임대수익률 계산기</a>
+        <a href="acquisition-tax.html">취득세 계산기</a>
+        <a href="yangdo-tax.html">양도세 계산기</a>
+        <a href="jeonse-loan.html">전세대출 계산기</a>
+        <a href="health-insurance.html">건강보험료 계산기</a>
+        <a href="brokerage-fee.html">중개보수 계산기</a>
+        <a href="about.html">사이트 소개</a>
+        <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+  </div>
+  <p class="rk-copy">본 계산 결과는 참고용 모의 계산이며, 실제 세액·대출 조건은 관할 지자체·금융기관·세무사 확인이 필요합니다. © <span id="rk-year">2026</span> 부동산 계산소</p>
+</footer>
+<script>document.getElementById("rk-year").textContent=new Date().getFullYear();</script>
+</body>
+</html>
