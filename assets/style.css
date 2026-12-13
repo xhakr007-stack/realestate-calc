@@ -516,6 +516,12 @@ details.faq .answer p:last-child { margin-bottom: 0; }
   .brand small { display: none; }
   .brand { font-size: .98rem; }
   .site-nav a { padding: 7px 8px; font-size: .84rem; }
+  /* 계산기가 7종으로 늘어 좁은 화면에서는 상단을 두 줄(브랜드 + 내비 한 줄 스크롤)로 둡니다. */
+  .site-head { position: static; }
+  .head-inner { flex-wrap: wrap; gap: 4px; min-height: 0; padding: 8px 0 4px; }
+  .brand { white-space: nowrap; }
+  .site-nav { width: 100%; flex-wrap: wrap; gap: 2px; overflow: visible; padding-bottom: 2px; }
+  .site-nav a { padding: 6px 9px; }
   .calc-form, .calc-out { padding: 22px 18px; }
   .section { padding: 34px 0 0; }
   .prose h2 { font-size: 1.2rem; }
